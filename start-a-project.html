@@ -496,8 +496,8 @@ html.ez-3d .hero .wrap,html.ez-3d .page-hero .wrap{transform-origin:50% 100%;rot
       Tell us what you're looking to build, and we'll help turn your idea
       into a digital product that works.
     </p>
-    <a href="https://wa.me/233557757831" target="_blank" rel="noopener" class="btn btn-primary reveal in" style="margin-top:28px;">
-      Chat on WhatsApp: 055 775 7831
+    <a href="mailto:ezeron.tech@gmail.com" class="btn btn-primary reveal in" style="margin-top:28px;max-width:100%;white-space:normal;overflow-wrap:anywhere;">
+      Email us: ezeron.tech@gmail.com
       <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 7.5H13M13 7.5L8 2.5M13 7.5L8 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
   </div>
@@ -664,7 +664,7 @@ html.ez-3d .hero .wrap,html.ez-3d .page-hero .wrap{transform-origin:50% 100%;rot
       <div class="sap-step-panel" data-panel="review">
         <span class="eyebrow">Review</span>
         <h2 style="margin-top:14px;">Project Summary</h2>
-        <p class="body" style="margin-top:10px;">Check everything below before you send it our way.</p>
+        <p class="body" style="margin-top:10px;">Check everything below. Submitting opens your email app with these details ready to send to ezeron.tech@gmail.com.</p>
         <div class="sap-review-list" id="sapReviewList" style="margin-top:26px;">
           <div class="sap-review-row">
             <div><h4>Project</h4><p class="body" id="sapReviewType">—</p></div>
@@ -710,13 +710,24 @@ html.ez-3d .hero .wrap,html.ez-3d .page-hero .wrap{transform-origin:50% 100%;rot
 <section class="section" id="sapSuccess" hidden>
   <div class="wrap" style="max-width:620px;">
     <div class="glass reveal in" style="padding:64px 48px;text-align:center;">
-      <span class="eyebrow" style="justify-content:center;">Request Received</span>
-      <h2 style="margin-top:20px;">Project request received.</h2>
+      <span class="eyebrow" style="justify-content:center;">Almost There</span>
+      <h2 style="margin-top:20px;">Your email is ready to send.</h2>
       <p class="body-lg" style="margin-top:16px;">
-        Thanks for reaching out to Ezeron Tech. We've received your project
-        details and will review them before getting back to you.
+        We've opened your email app with your project details addressed to
+        ezeron.tech@gmail.com. Your request <strong>has not been sent yet</strong> &mdash;
+        press Send in your email app to deliver it.
       </p>
+      <p class="caption" style="margin-top:14px;">
+        Nothing opened? <a id="sapMailLink" href="mailto:ezeron.tech@gmail.com" style="text-decoration:underline;">Open the email again</a>,
+        or copy your details below and email them to
+        <a href="mailto:ezeron.tech@gmail.com" style="text-decoration:underline;overflow-wrap:anywhere;">ezeron.tech@gmail.com</a>.
+      </p>
+      <p class="caption" id="sapTrimNote" style="margin-top:10px;" hidden>
+        Your description was long, so the email draft holds a shortened version. Use Copy details and paste the full text into your email.
+      </p>
+      <pre id="sapDetails" style="text-align:left;white-space:pre-wrap;word-break:break-word;font-family:var(--font-mono);font-size:13px;line-height:1.6;max-height:260px;overflow:auto;padding:16px;margin-top:20px;border:1px solid var(--line-2);border-radius:12px;background:rgba(255,255,255,.04);"></pre>
       <div style="display:flex;gap:14px;justify-content:center;margin-top:36px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost" id="sapCopy">Copy details</button>
         <a href="index.html" class="btn btn-primary">Back to Ezeron Tech</a>
         <button type="button" class="btn btn-ghost" id="sapRestart">Start another project</button>
       </div>
@@ -897,7 +908,7 @@ html.ez-3d .hero .wrap,html.ez-3d .page-hero .wrap{transform-origin:50% 100%;rot
     backBtn.disabled = (current === 1);
     if(current === 'review'){
       nextBtn.textContent = '';
-      nextBtn.innerHTML = 'Submit Project Request';
+      nextBtn.innerHTML = 'Email Project Request';
     } else if(current === TOTAL_STEPS){
       nextBtn.innerHTML = 'Review <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 7.5H13M13 7.5L8 2.5M13 7.5L8 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     } else {
@@ -1016,27 +1027,69 @@ html.ez-3d .hero .wrap,html.ez-3d .page-hero .wrap{transform-origin:50% 100%;rot
     document.getElementById('sapReviewContact').textContent = contactLines.filter(Boolean).join('\n');
   }
 
+  var COMPANY_EMAIL = 'ezeron.tech@gmail.com';
+  var MAX_MAILTO = 1900; // some email apps cut off longer mailto links
+
+  function buildBody(desc){
+    var rows = [
+      'New project request from the Ezeron Tech website',
+      '',
+      'Project type: ' + state.projectType,
+      'Project stage: ' + state.projectStage,
+      'Estimated budget: ' + state.budget,
+      'Timeline: ' + state.timeline,
+      '',
+      'Name: ' + state.fullName,
+      'Email: ' + state.email,
+      'Phone / WhatsApp: ' + state.phone
+    ];
+    if(state.company) rows.push('Company: ' + state.company);
+    rows.push('', 'Project description:', desc);
+    return rows.join('\r\n');
+  }
+
   function submitRequest(){
-    // No backend currently exists on this site (see contact.html form).
-    // Structured payload is logged here so it can be wired into a backend/API later.
-    var payload = {
-      projectType: state.projectType,
-      projectDescription: state.projectDescription,
-      projectStage: state.projectStage,
-      budget: state.budget,
-      timeline: state.timeline,
-      fullName: state.fullName,
-      email: state.email,
-      phone: state.phone,
-      company: state.company
-    };
-    console.log('Ezeron Tech — project request payload (ready for backend integration):', payload);
+    // Nothing is sent from this page: it opens the visitor's email app with the request
+    // addressed to the company email. (Direct sending needs a backend/API.)
+    var subject = 'Project request: ' + state.projectType + ' - ' + state.fullName;
+    function mailto(desc){
+      return 'mailto:' + COMPANY_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(buildBody(desc));
+    }
+    var desc = state.projectDescription, cut = false, href = mailto(desc);
+    while(href.length > MAX_MAILTO && desc.length > 200){
+      desc = desc.slice(0, Math.floor(desc.length * 0.85));
+      var last = desc.charCodeAt(desc.length - 1);
+      if(last >= 0xD800 && last <= 0xDBFF) desc = desc.slice(0, -1);
+      cut = true;
+      href = mailto(desc + ' [...shortened]');
+    }
+    var detailsEl = document.getElementById('sapDetails');
+    var linkEl = document.getElementById('sapMailLink');
+    var trimEl = document.getElementById('sapTrimNote');
+    if(detailsEl) detailsEl.textContent = 'To: ' + COMPANY_EMAIL + '\nSubject: ' + subject + '\n\n' + buildBody(state.projectDescription).replace(/\r\n/g, '\n');
+    if(linkEl) linkEl.setAttribute('href', href);
+    if(trimEl) trimEl.hidden = !cut;
 
     sapSection.style.display = 'none';
     progressEl.setAttribute('aria-hidden','true');
     successEl.hidden = false;
     successEl.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
     window.scrollTo({top:0, behavior:'smooth'});
+    window.location.href = href;
+  }
+
+  var copyBtn = document.getElementById('sapCopy');
+  if(copyBtn){
+    copyBtn.addEventListener('click', function(){
+      var txt = document.getElementById('sapDetails').textContent;
+      function done(ok){
+        copyBtn.textContent = ok ? 'Copied' : 'Select the text above to copy';
+        setTimeout(function(){ copyBtn.textContent = 'Copy details'; }, 2500);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); });
+      } else { done(false); }
+    });
   }
 
   nextBtn.addEventListener('click', function(){
@@ -1110,7 +1163,7 @@ html.ez-3d .hero .wrap,html.ez-3d .page-hero .wrap{transform-origin:50% 100%;rot
           <a class="zf-logo" href="index.html" aria-label="Ezeron Tech — home"><span class="zf-mark">E<img src="logo.png" alt="" onerror="this.remove()"></span>Ezeron Tech</a>
           <p>Client technology services and Ezeron-owned digital products.</p>
         </div>
-        <div class="zf-col"><h4>Company</h4><a href="about.html">About</a><a href="services.html">Services</a><a href="products.html">Products</a><a href="contact.html">Contact</a><a href="team.html">Team</a><a href="pricing.html">Pricing</a></div><div class="zf-col"><h4>Products</h4><a href="index.html#dinevo">Dinevo</a><a href="index.html#gymflow">GymFlow</a><a href="index.html#tera">Tera</a><a href="index.html#wavefin">WaveFin</a></div><div class="zf-col"><h4>Works</h4><a href="work.html">All work</a><a href="work.html">World of Discipline</a><a href="work.html">Hangover</a><a href="work.html">Joyful Smile Foundation</a><a href="work.html">Cluster Homes</a><a href="work.html">REVOOBIT</a></div><div class="zf-col"><h4>Contact</h4><a href="contact.html">Contact page</a><a href="start-a-project.html">Start a Project</a><a href="https://wa.me/233557757831" target="_blank" rel="noopener">+233 55 775 7831</a><a href="https://wa.me/233509449991" target="_blank" rel="noopener">+233 50 944 9991</a></div>
+        <div class="zf-col"><h4>Company</h4><a href="about.html">About</a><a href="services.html">Services</a><a href="products.html">Products</a><a href="contact.html">Contact</a><a href="team.html">Team</a><a href="pricing.html">Pricing</a></div><div class="zf-col"><h4>Products</h4><a href="index.html#dinevo">Dinevo</a><a href="index.html#gymflow">GymFlow</a><a href="index.html#tera">Tera</a><a href="index.html#wavefin">WaveFin</a></div><div class="zf-col"><h4>Works</h4><a href="work.html">All work</a><a href="work.html">World of Discipline</a><a href="work.html">Hangover</a><a href="work.html">Joyful Smile Foundation</a><a href="work.html">Cluster Homes</a><a href="work.html">REVOOBIT</a></div><div class="zf-col"><h4>Contact</h4><a href="contact.html">Contact page</a><a href="start-a-project.html">Start a Project</a><a href="mailto:ezeron.tech@gmail.com" style="overflow-wrap:anywhere;">ezeron.tech@gmail.com</a><a href="https://wa.me/233557757831" target="_blank" rel="noopener">+233 55 775 7831</a><a href="https://wa.me/233509449991" target="_blank" rel="noopener">+233 50 944 9991</a></div>
       </div>
       <div class="zf-word" aria-hidden="true">EZERON</div>
       <div class="zf-bottom">
@@ -1419,7 +1472,7 @@ loadThree(function(T){splash3d(T);scene3d(T);});
 
 <script id="ez-motion">
 /* Scroll motion engine (GSAP + ScrollTrigger from cdnjs): scrubbed 3D reveals, split-text headings,
-   image parallax, progress bar, magnetic buttons and a cursor ring. If GSAP can't load, the page still works. */
+   image parallax, progress bar, magnetic buttons. If GSAP can't load, the page still works. */
 (function(){
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 function load(src,cb){var s=document.createElement('script');s.src=src;s.onload=cb;s.onerror=function(){};document.head.appendChild(s);}
@@ -1432,13 +1485,7 @@ function go(){
  var root=document.documentElement,hover=matchMedia('(hover:hover) and (pointer:fine)').matches,small=innerWidth<760;
  var st=document.createElement('style');
  st.textContent='html.gs .reveal,html.gs .fx{transition:none!important}'
- +'.gs-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}.gs-wi{display:inline-block;will-change:transform}'
-
- +'.gs-cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid rgba(255,255,255,.7);border-radius:50%;pointer-events:none;z-index:9999;mix-blend-mode:difference;transition:width .25s,height .25s,margin .25s,background .25s}'
- +'.gs-cur{opacity:0;transition:opacity .3s,width .25s,height .25s,margin .25s,background .25s}.gs-cur.vis{opacity:1}'
- +'.gs-cur::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff}'
- +'html.gs-cur-on,html.gs-cur-on *{cursor:none!important}'
- +'.gs-cur.h{width:66px;height:66px;margin:-33px 0 0 -33px;background:rgba(255,255,255,.14)}';
+ +'.gs-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}.gs-wi{display:inline-block;will-change:transform}';
  document.head.appendChild(st);root.classList.add('gs');
 
  /* 1. scrubbed 3D reveals: rise from depth, tilt flat */
@@ -1465,13 +1512,8 @@ function go(){
  });
 
 
- /* 5. magnetic buttons + cursor ring (mouse devices only) */
+ /* 5. magnetic buttons (mouse devices only) */
  if(hover){
-  var cur=document.createElement('div');cur.className='gs-cur';cur.setAttribute('aria-hidden','true');document.body.appendChild(cur);
-  var cx=gsap.quickTo(cur,'x',{duration:.35,ease:'power3'}),cy=gsap.quickTo(cur,'y',{duration:.35,ease:'power3'});
-  addEventListener('pointermove',function(e){cx(e.clientX);cy(e.clientY);if(!cur.classList.contains('vis')){cur.classList.add('vis');root.classList.add('gs-cur-on');}},{passive:true});
-  document.addEventListener('pointerleave',function(){cur.classList.remove('vis');root.classList.remove('gs-cur-on');});
-  document.addEventListener('pointerover',function(e){cur.classList.toggle('h',!!(e.target.closest&&e.target.closest('a,button,[role=button]')));});
   document.querySelectorAll('.btn').forEach(function(b){
    var bx=gsap.quickTo(b,'x',{duration:.4,ease:'power3'}),by=gsap.quickTo(b,'y',{duration:.4,ease:'power3'});
    b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();bx((e.clientX-r.left-r.width/2)*.25);by((e.clientY-r.top-r.height/2)*.35);});

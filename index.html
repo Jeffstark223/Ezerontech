@@ -791,7 +791,7 @@ setTimeout(finish,RM?700:2400);
           <a class="zf-logo" href="index.html" aria-label="Ezeron Tech — home"><span class="zf-mark">E<img src="logo.png" alt="" onerror="this.remove()"></span>Ezeron Tech</a>
           <p>Client technology services and Ezeron-owned digital products.</p>
         </div>
-        <div class="zf-col"><h4>Company</h4><a href="about.html">About</a><a href="services.html">Services</a><a href="products.html">Products</a><a href="contact.html">Contact</a><a href="team.html">Team</a><a href="pricing.html">Pricing</a></div><div class="zf-col"><h4>Products</h4><a href="index.html#dinevo">Dinevo</a><a href="index.html#gymflow">GymFlow</a><a href="index.html#tera">Tera</a><a href="index.html#wavefin">WaveFin</a></div><div class="zf-col"><h4>Works</h4><a href="work.html">All work</a><a href="work.html">World of Discipline</a><a href="work.html">Hangover</a><a href="work.html">Joyful Smile Foundation</a><a href="work.html">Cluster Homes</a><a href="work.html">REVOOBIT</a></div><div class="zf-col"><h4>Contact</h4><a href="contact.html">Contact page</a><a href="start-a-project.html">Start a Project</a><a href="https://wa.me/233557757831" target="_blank" rel="noopener">+233 55 775 7831</a><a href="https://wa.me/233509449991" target="_blank" rel="noopener">+233 50 944 9991</a></div>
+        <div class="zf-col"><h4>Company</h4><a href="about.html">About</a><a href="services.html">Services</a><a href="products.html">Products</a><a href="contact.html">Contact</a><a href="team.html">Team</a><a href="pricing.html">Pricing</a></div><div class="zf-col"><h4>Products</h4><a href="index.html#dinevo">Dinevo</a><a href="index.html#gymflow">GymFlow</a><a href="index.html#tera">Tera</a><a href="index.html#wavefin">WaveFin</a></div><div class="zf-col"><h4>Works</h4><a href="work.html">All work</a><a href="work.html">World of Discipline</a><a href="work.html">Hangover</a><a href="work.html">Joyful Smile Foundation</a><a href="work.html">Cluster Homes</a><a href="work.html">REVOOBIT</a></div><div class="zf-col"><h4>Contact</h4><a href="contact.html">Contact page</a><a href="start-a-project.html">Start a Project</a><a href="mailto:ezeron.tech@gmail.com" style="overflow-wrap:anywhere;">ezeron.tech@gmail.com</a><a href="https://wa.me/233557757831" target="_blank" rel="noopener">+233 55 775 7831</a><a href="https://wa.me/233509449991" target="_blank" rel="noopener">+233 50 944 9991</a></div>
       </div>
       <div class="zf-word" aria-hidden="true">EZERON</div>
       <div class="zf-bottom">
@@ -835,9 +835,10 @@ setTimeout(finish,RM?700:2400);
   // wishlist
   var dlg=document.getElementById('wishlist'),form=document.getElementById('wlForm'),st=document.getElementById('wlStatus');
   // Set this to a secure endpoint that stores waitlistentries (it must accept a JSON POST).
-  // While empty, the form never reports success because nothing can be saved.
+  // While empty, the form opens an email to the company address instead and never reports
+  // success, because nothing is sent or saved automatically.
   var WISHLIST_ENDPOINT='';
-  var WA='233557757831';
+  var COMPANY_EMAIL='ezeron.tech@gmail.com';
   function open(){st.hidden=true;if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');}
   document.querySelectorAll('[data-wishlist]').forEach(function(b){b.addEventListener('click',open);});
   dlg.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){dlg.close();});});
@@ -849,8 +850,13 @@ setTimeout(finish,RM?700:2400);
     if(!form.checkValidity()){form.reportValidity();return;}
     var d={fullName:form.fullName.value.trim(),restaurant:form.restaurant.value.trim(),email:form.email.value.trim(),phone:form.phone.value.trim(),source:'ezerontech.com'};
     if(!WISHLIST_ENDPOINT){
-      var msg='Dinevo waitlistrequest:\nName: '+d.fullName+'\nRestaurant: '+d.restaurant+'\nEmail: '+d.email+(d.phone?'\nPhone: '+d.phone:'');
-      show('waitlistsign-ups aren\'t connected to storage yet, so nothing has been saved. To register your interest now, <a href="https://wa.me/'+WA+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">send these details on WhatsApp</a>.');
+      var subject='Dinevo waitlist request - '+d.restaurant;
+      var body=['Dinevo waitlist request from the Ezeron Tech website','','Name: '+d.fullName,'Restaurant: '+d.restaurant,'Email: '+d.email];
+      if(d.phone)body.push('Phone: '+d.phone);
+      body.push('','Source: '+d.source);
+      var href='mailto:'+COMPANY_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body.join('\r\n'));
+      show('Your email app should now open with your Dinevo waitlist request addressed to '+COMPANY_EMAIL+'. <strong>Nothing has been sent yet</strong> \u2014 press Send in your email app to register your interest. If nothing opened, <a href="'+href.replace(/&/g,'&amp;')+'">open the email again</a> or write to <a href="mailto:'+COMPANY_EMAIL+'">'+COMPANY_EMAIL+'</a> with these details.');
+      window.location.href=href;
       return;
     }
     var sub=form.querySelector('[type=submit]');sub.disabled=true;
@@ -1049,7 +1055,7 @@ loadThree(function(T){splash3d(T);scene3d(T);});
 
 <script id="ez-motion">
 /* Scroll motion engine (GSAP + ScrollTrigger from cdnjs): scrubbed 3D reveals, split-text headings,
-   image parallax, progress bar, magnetic buttons and a cursor ring. If GSAP can't load, the page still works. */
+   image parallax, progress bar, magnetic buttons. If GSAP can't load, the page still works. */
 (function(){
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 function load(src,cb){var s=document.createElement('script');s.src=src;s.onload=cb;s.onerror=function(){};document.head.appendChild(s);}
@@ -1062,13 +1068,7 @@ function go(){
  var root=document.documentElement,hover=matchMedia('(hover:hover) and (pointer:fine)').matches,small=innerWidth<760;
  var st=document.createElement('style');
  st.textContent='html.gs .reveal,html.gs .fx{transition:none!important}'
- +'.gs-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}.gs-wi{display:inline-block;will-change:transform}'
-
- +'.gs-cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid rgba(255,255,255,.7);border-radius:50%;pointer-events:none;z-index:9999;mix-blend-mode:difference;transition:width .25s,height .25s,margin .25s,background .25s}'
- +'.gs-cur{opacity:0;transition:opacity .3s,width .25s,height .25s,margin .25s,background .25s}.gs-cur.vis{opacity:1}'
- +'.gs-cur::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff}'
- +'html.gs-cur-on,html.gs-cur-on *{cursor:none!important}'
- +'.gs-cur.h{width:66px;height:66px;margin:-33px 0 0 -33px;background:rgba(255,255,255,.14)}';
+ +'.gs-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}.gs-wi{display:inline-block;will-change:transform}';
  document.head.appendChild(st);root.classList.add('gs');
 
  /* 1. scrubbed 3D reveals: rise from depth, tilt flat */
@@ -1095,13 +1095,8 @@ function go(){
  });
 
 
- /* 5. magnetic buttons + cursor ring (mouse devices only) */
+ /* 5. magnetic buttons (mouse devices only) */
  if(hover){
-  var cur=document.createElement('div');cur.className='gs-cur';cur.setAttribute('aria-hidden','true');document.body.appendChild(cur);
-  var cx=gsap.quickTo(cur,'x',{duration:.35,ease:'power3'}),cy=gsap.quickTo(cur,'y',{duration:.35,ease:'power3'});
-  addEventListener('pointermove',function(e){cx(e.clientX);cy(e.clientY);if(!cur.classList.contains('vis')){cur.classList.add('vis');root.classList.add('gs-cur-on');}},{passive:true});
-  document.addEventListener('pointerleave',function(){cur.classList.remove('vis');root.classList.remove('gs-cur-on');});
-  document.addEventListener('pointerover',function(e){cur.classList.toggle('h',!!(e.target.closest&&e.target.closest('a,button,[role=button]')));});
   document.querySelectorAll('.btn').forEach(function(b){
    var bx=gsap.quickTo(b,'x',{duration:.4,ease:'power3'}),by=gsap.quickTo(b,'y',{duration:.4,ease:'power3'});
    b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();bx((e.clientX-r.left-r.width/2)*.25);by((e.clientY-r.top-r.height/2)*.35);});
